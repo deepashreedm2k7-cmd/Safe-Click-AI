@@ -1,0 +1,27 @@
+{
+  "name": "safeclickai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SAFE CLICK-AI — Multilingual (English, Hindi, Kannada) Scam Detection Website",
+  "scripts": {
+    "build": "node scripts/copy-vendor.mjs",
+    "start": "node server.js",
+    "dev": "node server.js",
+    "eval": "node tests/evaluate.mjs",
+    "test:api": "node tests/test_api.mjs",
+    "test": "node tests/evaluate.mjs && node tests/test_api.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "^5.2.5",
+    "@fontsource/noto-sans-devanagari": "^5.2.5",
+    "@fontsource/noto-sans-kannada": "^5.2.5",
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
+    "chart.js": "^4.4.8",
+    "jspdf": "^2.5.2"
+  }
+}

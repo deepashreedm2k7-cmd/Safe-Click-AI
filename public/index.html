@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SAFE CLICK-AI — Upload a suspicious SMS, WhatsApp message, or link screenshot to detect scams in English, Hindi, and Kannada." />
+    <meta name="theme-color" content="#0f2744" />
+    <title>SAFE CLICK-AI — Multilingual Scam Detection</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./css/fonts.css" />
+    <link rel="stylesheet" href="./vendor/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="./vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent" data-i18n="skipToContent">Skip to main content</a>
+
+    <!-- Header -->
+    <header class="sc-header">
+      <div class="container-xl py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <a class="sc-brand" href="#mainContent">
+          <svg class="sc-brand-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#173e6a" />
+            <path d="M32 10L50 17.5V31.5C50 43.2 42.3 52.6 32 56C21.7 52.6 14 43.2 14 31.5V17.5L32 10Z" fill="#1B5E9A" stroke="#7DD3FC" stroke-width="2.5" />
+            <path d="M24 32.5L29.5 38L41 25.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div>
+            <div class="sc-brand-title" data-i18n="brandTitle">SAFE CLICK-AI</div>
+            <div class="sc-brand-sub" data-i18n="brandSub">Multilingual Scam Detector</div>
+          </div>
+        </a>
+
+        <div class="sc-lang-group" role="group" aria-label="Language switcher">
+          <button type="button" class="sc-lang-btn active" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" class="sc-lang-btn" data-lang="hi" aria-pressed="false">हिन्दी</button>
+          <button type="button" class="sc-lang-btn" data-lang="kn" aria-pressed="false">ಕನ್ನಡ</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Emergency Helpline Strip -->
+    <div class="sc-helpline-strip py-2 px-3">
+      <div class="container-xl d-flex align-items-start gap-2">
+        <i class="bi bi-telephone-forward-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+        <span id="helplineStripText"></span>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <main id="mainContent" class="sc-main">
+      <section class="sc-intro">
+        <h1 data-i18n="heroTitle">Check if a suspicious message is a scam</h1>
+        <p data-i18n="heroDesc">
+          Upload a screenshot of an SMS, WhatsApp message, or link. We explain the risk score, likely harm, and next steps in English, Hindi, or Kannada — and help you prepare a complaint letter.
+        </p>
+      </section>
+
+      <!-- Live Error / Info Banner -->
+      <div id="globalAlert" class="alert d-none mb-3" role="alert" aria-live="assertive"></div>
+
+      <div class="sc-workbench">
+        <!-- LEFT COLUMN: Consent + Upload + Extracted Text -->
+        <div class="d-flex flex-column gap-3">
+          <section class="sc-card" aria-labelledby="step1Heading">
+            <h2 id="step1Heading" class="sc-card-title">
+              <span class="sc-step-pill" aria-hidden="true">1</span>
+              <span data-i18n="step1Title">Upload Screenshot &amp; Consent</span>
+            </h2>
+
+            <!-- Privacy & Consent BEFORE Upload -->
+            <div id="consentBox" class="sc-consent-box">
+              <div class="fw-bold small d-flex align-items-center gap-1" style="color: #0f2744">
+                <i class="bi bi-shield-lock-fill text-primary" aria-hidden="true"></i>
+                <span data-i18n="privacyHeading">Privacy &amp; consent before upload:</span>
+              </div>
+              <ul class="sc-privacy-list">
+                <li data-i18n="privacyBullet1">Your screenshot is sent to the AI analysis service solely to detect scam patterns.</li>
+                <li data-i18n="privacyBullet2">SAFE CLICK-AI itself stores no images or personal details on its server.</li>
+                <li data-i18n="privacyBullet3">Please hide or crop OTPs, account numbers, Aadhaar/PAN, or other private details first.</li>
+              </ul>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="consentCheck" />
+                <label class="form-check-label" for="consentCheck" data-i18n="consentLabel">
+                  I understand and agree to send this screenshot for scam analysis.
+                </label>
+              </div>
+              <div id="consentError" class="text-danger fw-semibold small mt-2 d-none" role="alert" data-i18n="consentRequiredError">
+                Please tick the consent box above before uploading or analyzing a screenshot.
+              </div>
+            </div>
+
+            <!-- Drag-and-drop & mobile camera/gallery inputs -->
+            <div id="dropzone" class="sc-dropzone" tabindex="0" role="region" aria-label="Screenshot upload area">
+              <div class="sc-dropzone-icon" aria-hidden="true">
+                <i class="bi bi-cloud-arrow-up"></i>
+              </div>
+              <div class="fw-bold" style="color: #0f2744" data-i18n="dropTitle">Drag &amp; drop your screenshot here</div>
+              <div class="small text-secondary mt-1" data-i18n="dropSub">JPG or PNG only • Max 5 MB</div>
+
+              <input type="file" id="galleryInput" accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="d-none" />
+              <input type="file" id="cameraInput" accept="image/jpeg,image/png" capture="environment" class="d-none" />
+
+              <div class="sc-upload-actions">
+                <button type="button" id="cameraBtn" class="btn btn-sc btn-sc-outline">
+                  <i class="bi bi-camera-fill" aria-hidden="true"></i>
+                  <span data-i18n="btnCamera">Take Photo</span>
+                </button>
+                <button type="button" id="galleryBtn" class="btn btn-sc btn-sc-primary">
+                  <i class="bi bi-images" aria-hidden="true"></i>
+                  <span data-i18n="btnGallery">Choose from Gallery</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="uploadError" class="alert alert-danger py-2 px-3 small mt-2 mb-0 d-none" role="alert"></div>
+
+            <!-- Live Screenshot Preview -->
+            <div id="previewWrap" class="sc-preview-wrap d-none">
+              <img id="previewImg" class="sc-preview-img" alt="Uploaded screenshot preview" />
+              <div class="sc-preview-bar">
+                <span id="previewMeta" class="text-truncate"></span>
+                <button type="button" id="removeImgBtn" class="btn btn-sm btn-outline-danger fw-semibold">
+                  <i class="bi bi-trash3" aria-hidden="true"></i>
+                  <span data-i18n="btnRemoveImage">Remove Image</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Analyze Primary Button -->
+            <div class="d-grid gap-2 mt-3">
+              <button type="button" id="analyzeBtn" class="btn btn-sc btn-sc-primary btn-lg">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <span data-i18n="btnAnalyze">Analyze Screenshot</span>
+              </button>
+            </div>
+
+            <!-- Sample Test Chips -->
+            <div class="sc-samples-box">
+              <div class="small fw-semibold text-secondary mb-2" data-i18n="samplesLabel">Try a sample message:</div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="sc-sample-btn" data-sample="kyc_scam">
+                  <i class="bi bi-exclamation-triangle text-warning me-1" aria-hidden="true"></i>
+                  <span data-i18n="sampleScamBtn">Fake KYC SMS</span>
+                </button>
+                <button type="button" class="sc-sample-btn" data-sample="digital_arrest">
+                  <i class="bi bi-shield-exclamation text-danger me-1" aria-hidden="true"></i>
+                  <span data-i18n="sampleDigitalArrestBtn">Digital Arrest</span>
+                </button>
+                <button type="button" class="sc-sample-btn" data-sample="genuine_otp">
+                  <i class="bi bi-check-circle text-success me-1" aria-hidden="true"></i>
+                  <span data-i18n="sampleGenuineBtn">Real Bank OTP</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 2: Review & Edit Extracted Text -->
+          <section class="sc-card" aria-labelledby="step2Heading">
+            <h2 id="step2Heading" class="sc-card-title">
+              <span class="sc-step-pill" aria-hidden="true">2</span>
+              <span data-i18n="step2Title">Review Extracted Text</span>
+            </h2>
+            <label for="extractedTextInput" class="form-label small fw-semibold text-secondary" data-i18n="extractedTextLabel">
+              Message text (fix any reading errors before re-checking):
+            </label>
+            <textarea
+              id="extractedTextInput"
+              class="sc-textarea"
+              rows="4"
+              data-i18n-placeholder="extractedTextPlaceholder"
+              placeholder="Extracted text appears here after upload — or paste/type a suspicious SMS or WhatsApp message directly."
+            ></textarea>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+              <div class="small text-secondary">
+                <strong data-i18n="senderLabel">Detected sender:</strong>
+                <span id="detectedSenderText" class="ms-1">—</span>
+              </div>
+              <button type="button" id="reanalyzeBtn" class="btn btn-sc btn-sc-outline">
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                <span data-i18n="btnReanalyze">Re-analyse Text</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Results -->
+        <section class="sc-card" aria-labelledby="step3Heading" aria-live="polite">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h2 id="step3Heading" class="sc-card-title mb-0">
+              <span class="sc-step-pill" aria-hidden="true">3</span>
+              <span data-i18n="step3Title">Risk Result &amp; Safety Guidance</span>
+            </h2>
+            <span id="modePill" class="sc-mode-pill d-none"></span>
+          </div>
+
+          <!-- Empty State -->
+          <div id="resultEmpty" class="sc-empty-result">
+            <div class="sc-empty-icon" aria-hidden="true">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <h3 class="h5 fw-bold" style="color: #0f2744" data-i18n="emptyResultTitle">
+              Your safety check result will appear here
+            </h3>
+            <p class="small mb-0 mx-auto" style="max-width: 42ch" data-i18n="emptyResultDesc">
+              Upload a suspicious screenshot on the left or try a sample message to see the risk gauge, reasons, consequences, and next steps.
+            </p>
+          </div>
+
+          <!-- Loading State -->
+          <div id="resultLoading" class="sc-loading d-none">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem" role="status"></div>
+            <div class="fw-bold" style="color: #0f2744" data-i18n="loadingText">Checking message for scam signals...</div>
+            <div class="small text-secondary mt-1" data-i18n="loadingSub">Target response time is under 15 seconds.</div>
+          </div>
+
+          <!-- Active Result Content -->
+          <div id="resultContent" class="d-none">
+            <!-- Fallback Mode Notice -->
+            <div id="fallbackNotice" class="alert alert-warning py-2 px-3 small fw-medium d-none mb-3" role="status"></div>
+
+            <!-- Read Aloud Bar for Results -->
+            <div class="sc-speech-bar" role="region" aria-label="Read aloud controls">
+              <span class="small fw-bold text-navy me-1" data-i18n="readAloudLabel">Read aloud:</span>
+              <button type="button" id="resultPlayBtn" class="sc-speech-btn">
+                <i class="bi bi-play-fill" aria-hidden="true"></i>
+                <span data-i18n="btnPlay">Play</span>
+              </button>
+              <button type="button" id="resultPauseBtn" class="sc-speech-btn" disabled>
+                <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                <span data-i18n="btnPause">Pause</span>
+              </button>
+              <button type="button" id="resultStopBtn" class="sc-speech-btn" disabled>
+                <i class="bi bi-stop-fill" aria-hidden="true"></i>
+                <span data-i18n="btnStop">Stop</span>
+              </button>
+              <span id="speechNotice" class="small text-secondary w-100 mt-1 d-none"></span>
+            </div>
+
+            <!-- Risk Gauge Shell -->
+            <div id="gaugeShell" class="sc-gauge-shell risk-low">
+              <div class="sc-gauge-canvas-wrap">
+                <canvas id="riskGaugeCanvas" aria-label="Risk score gauge"></canvas>
+                <div class="sc-gauge-center">
+                  <div id="gaugeScoreNum" class="sc-gauge-score">0</div>
+                  <div class="sc-gauge-outof" data-i18n="scoreOutOf">/ 100</div>
+                </div>
+              </div>
+              <div class="text-center text-lg-start">
+                <div id="riskBadge" class="sc-risk-badge mb-2">
+                  <i id="riskBadgeIcon" class="bi bi-shield-check" aria-hidden="true"></i>
+                  <span id="riskBadgeText">No clear warning signs found</span>
+                </div>
+                <div id="scamTagsWrap" class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-2 mt-2"></div>
+              </div>
+            </div>
+
+            <!-- Urgent 1930 Banner for High Risk -->
+            <div id="highRiskAlertBox" class="sc-urgent-box mb-3 d-none">
+              <div class="fw-bold d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-exclamation-octagon-fill fs-5" aria-hidden="true"></i>
+                <span data-i18n="urgent1930Title">Act IMMEDIATELY — Do NOT wait for the letter!</span>
+              </div>
+              <div class="small mb-2" style="white-space: pre-line" data-i18n="urgent1930Body"></div>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="tel:1930" class="btn btn-sm btn-sc-danger">
+                  <i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>
+                  <span data-i18n="btnCall1930">Call 1930 Now</span>
+                </a>
+                <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger bg-white fw-semibold">
+                  <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
+                  <span data-i18n="btnOpenCybercrime">Open cybercrime.gov.in</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Reasons -->
+            <div class="sc-section-box">
+              <h3>
+                <i class="bi bi-list-check text-primary" aria-hidden="true"></i>
+                <span data-i18n="reasonsTitle">Why this score was given</span>
+              </h3>
+              <ul id="reasonsList"></ul>
+            </div>
+
+            <!-- Consequence Alert -->
+            <div id="consequencesBox" class="sc-section-box consequence d-none">
+              <h3>
+                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                <span data-i18n="consequencesTitle">What could happen (Consequence Alert)</span>
+              </h3>
+              <ul id="consequencesList"></ul>
+            </div>
+
+            <!-- Extracted Links (defanged, NEVER clickable) -->
+            <div class="sc-section-box">
+              <h3>
+                <i class="bi bi-link-45deg text-danger" aria-hidden="true"></i>
+                <span data-i18n="linksTitle">Links found (DO NOT CLICK)</span>
+              </h3>
+              <div id="linksContainer" class="small"></div>
+            </div>
+
+            <!-- Next Steps / Advice -->
+            <div class="sc-section-box advice">
+              <h3>
+                <i class="bi bi-lightbulb-fill text-primary" aria-hidden="true"></i>
+                <span data-i18n="adviceTitle">What you should do now</span>
+              </h3>
+              <ol id="adviceList"></ol>
+            </div>
+
+            <!-- Report CTA + Download PDF -->
+            <div class="sc-report-cta">
+              <div class="fw-bold mb-1" data-i18n="reportCtaTitle">Need to complain?</div>
+              <p class="small mb-3" style="color: #d6e6f7" data-i18n="reportCtaDesc">
+                Choose whether money or data was lost, fill in the details, and download a ready-to-submit cyber crime complaint letter.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="fileReportBtn" class="btn btn-sc btn-light fw-bold" style="color: #0f2744">
+                  <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
+                  <span data-i18n="btnFileReport">File a Report / Complaint Letter</span>
+                </button>
+                <button type="button" id="downloadPdfBtn" class="btn btn-sc btn-outline-light">
+                  <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i>
+                  <span data-i18n="btnDownloadPdf">Download Analysis Report (PDF)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end mt-3">
+              <button type="button" id="clearAllBtn" class="btn btn-sc btn-sc-soft btn-sm">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                <span data-i18n="btnClearAll">Clear &amp; Start Over</span>
+              </button>
+            </div>
+
+            <div class="sc-disclaimer" data-i18n="disclaimer">
+              Disclaimer: This tool is an aid, not a legal guarantee. Even a low score ('no clear warning signs found') never promises that a message is safe. Always verify with the organisation's official number or website.
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Report / Complaint Letter Modal -->
+    <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+          <div class="modal-header" style="background: #0f2744; color: #fff">
+            <h2 class="modal-title h5 fw-bold d-flex align-items-center gap-2" id="reportModalLabel">
+              <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+              <span data-i18n="reportModalTitle">Report a Scam &amp; Prepare Complaint Letter</span>
+            </h2>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <div class="modal-body p-3 p-md-4">
+            <!-- Step 1: Loss question -->
+            <div class="mb-3 p-3 rounded-3 border bg-light">
+              <div class="fw-bold mb-2" data-i18n="lossQuestion">
+                Did you lose money or share sensitive data (OTP / PIN / bank details)?
+              </div>
+              <div class="row g-2">
+                <div class="col-12 col-md-6">
+                  <input type="radio" class="btn-check" name="lossStatus" id="lossYes" value="yes" autocomplete="off" />
+                  <label class="btn btn-outline-danger w-100 py-3 fw-bold text-start d-flex align-items-center gap-2" for="lossYes">
+                    <i class="bi bi-exclamation-octagon-fill fs-5" aria-hidden="true"></i>
+                    <span data-i18n="lossYes">Yes — Money lost / Crime happened</span>
+                  </label>
+                </div>
+                <div class="col-12 col-md-6">
+                  <input type="radio" class="btn-check" name="lossStatus" id="lossNo" value="no" autocomplete="off" />
+                  <label class="btn btn-outline-primary w-100 py-3 fw-bold text-start d-flex align-items-center gap-2" for="lossNo">
+                    <i class="bi bi-flag-fill fs-5" aria-hidden="true"></i>
+                    <span data-i18n="lossNo">No — Suspicious message only, no loss</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Official Portal Guidance -->
+            <div id="portalYesBox" class="sc-urgent-box mb-3 d-none">
+              <div class="fw-bold fs-6 mb-1" data-i18n="urgent1930Title">Act IMMEDIATELY — Do NOT wait for the letter!</div>
+              <div class="small mb-2" style="white-space: pre-line" data-i18n="urgent1930Body"></div>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="tel:1930" class="btn btn-sc btn-sc-danger">
+                  <i class="bi bi-telephone-fill" aria-hidden="true"></i>
+                  <span data-i18n="btnCall1930">Call 1930 Now</span>
+                </a>
+                <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-sc btn-outline-danger bg-white">
+                  <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                  <span data-i18n="btnOpenCybercrime">Open cybercrime.gov.in</span>
+                </a>
+              </div>
+            </div>
+
+            <div id="portalNoBox" class="sc-chakshu-box mb-3 d-none">
+              <div class="fw-bold fs-6 mb-1" data-i18n="chakshuTitle">Report suspicious message via Chakshu</div>
+              <div class="small mb-2" data-i18n="chakshuBody"></div>
+              <a href="https://sancharsaathi.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-sc btn-sc-primary">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                <span data-i18n="btnOpenChakshu">Open Sanchar Saathi (Chakshu)</span>
+              </a>
+            </div>
+
+            <div class="row g-4">
+              <!-- Form Fields -->
+              <div class="col-12 col-lg-5">
+                <form id="reportForm" class="row g-3" novalidate>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold small" for="repName" data-i18n="formName">Your Full Name *</label>
+                    <input type="text" class="form-control" id="repName" required />
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold small" for="repPhone" data-i18n="formPhone">Contact Number *</label>
+                    <input type="tel" class="form-control" id="repPhone" required />
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold small" for="repStation" data-i18n="formStation">City / District *</label>
+                    <input type="text" class="form-control" id="repStation" required />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold small" for="repAddress" data-i18n="formAddress">Full Address *</label>
+                    <textarea class="form-control" id="repAddress" rows="2" required></textarea>
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold small" for="repDateTime" data-i18n="formDateTime">Date &amp; Time of Incident *</label>
+                    <input type="datetime-local" class="form-control" id="repDateTime" required />
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold small" for="repSender" data-i18n="formSender">Sender's Number / ID</label>
+                    <input type="text" class="form-control" id="repSender" />
+                  </div>
+                  <div id="lossMoneyFields" class="col-12 row g-3 m-0 p-0 d-none">
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label fw-semibold small" for="repAmount" data-i18n="formAmount">Amount Lost (₹)</label>
+                      <input type="text" inputmode="decimal" class="form-control" id="repAmount" placeholder="e.g. 5000" />
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label class="form-label fw-semibold small" for="repTxnId" data-i18n="formTxnId">Transaction ID / UTR</label>
+                      <input type="text" class="form-control" id="repTxnId" />
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold small" for="repDesc" data-i18n="formDesc">Short Description *</label>
+                    <textarea class="form-control" id="repDesc" rows="3" required></textarea>
+                  </div>
+                  <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <label class="small fw-semibold mb-0" for="letterLangSelect" data-i18n="letterLangLabel">Letter language:</label>
+                      <select id="letterLangSelect" class="form-select form-select-sm" style="width: auto">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                      </select>
+                    </div>
+                    <button type="button" id="refreshLetterBtn" class="btn btn-sm btn-sc-outline fw-semibold">
+                      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                      <span data-i18n="btnGenerateLetter">Update Letter Preview</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Editable Letter Preview -->
+              <div class="col-12 col-lg-7">
+                <label class="form-label fw-bold small" for="letterEditor" data-i18n="letterPreviewLabel">
+                  Formal Complaint Letter (editable before download):
+                </label>
+
+                <div class="sc-speech-bar mb-2">
+                  <span class="small fw-bold me-1" data-i18n="readAloudLabel">Read aloud:</span>
+                  <button type="button" id="letterPlayBtn" class="sc-speech-btn">
+                    <i class="bi bi-play-fill" aria-hidden="true"></i>
+                    <span data-i18n="btnPlay">Play</span>
+                  </button>
+                  <button type="button" id="letterPauseBtn" class="sc-speech-btn" disabled>
+                    <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                    <span data-i18n="btnPause">Pause</span>
+                  </button>
+                  <button type="button" id="letterStopBtn" class="sc-speech-btn" disabled>
+                    <i class="bi bi-stop-fill" aria-hidden="true"></i>
+                    <span data-i18n="btnStop">Stop</span>
+                  </button>
+                </div>
+
+                <textarea id="letterEditor" class="sc-letter-editor"></textarea>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                  <button type="button" id="downloadLetterPdfBtn" class="btn btn-sc btn-sc-primary">
+                    <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i>
+                    <span data-i18n="btnDownloadLetterPdf">Download Letter (PDF)</span>
+                  </button>
+                  <button type="button" id="downloadLetterTxtBtn" class="btn btn-sc btn-sc-outline">
+                    <i class="bi bi-download" aria-hidden="true"></i>
+                    <span data-i18n="btnDownloadTxt">Download .txt</span>
+                  </button>
+                  <button type="button" id="copyLetterBtn" class="btn btn-sc btn-sc-soft">
+                    <i class="bi bi-clipboard" aria-hidden="true"></i>
+                    <span data-i18n="btnCopyLetter">Copy Letter</span>
+                  </button>
+                  <button type="button" id="printLetterBtn" class="btn btn-sc btn-sc-soft">
+                    <i class="bi bi-printer" aria-hidden="true"></i>
+                    <span data-i18n="btnPrintLetter">Print</span>
+                  </button>
+                </div>
+
+                <div class="alert alert-secondary small mt-3 mb-0 py-2" data-i18n="reportNoFileNote">
+                  Note: SAFE CLICK-AI does not submit complaints directly to government portals.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Chatbot Trigger -->
+    <button type="button" id="chatFab" class="sc-chat-fab" aria-controls="chatPanel">
+      <i class="bi bi-chat-dots-fill fs-5" aria-hidden="true"></i>
+      <span data-i18n="btnAskChat">Ask AI Assistant</span>
+    </button>
+
+    <!-- Chatbot Backdrop & Panel -->
+    <div id="chatBackdrop" class="sc-chat-backdrop"></div>
+    <aside id="chatPanel" class="sc-chat-panel" aria-label="Safety assistant chatbot" aria-hidden="true">
+      <div class="sc-chat-header">
+        <div>
+          <div class="fw-bold d-flex align-items-center gap-2">
+            <i class="bi bi-shield-fill-check text-info" aria-hidden="true"></i>
+            <span data-i18n="chatTitle">Safety Assistant</span>
+          </div>
+          <div class="small" style="color: #bfdbfe" data-i18n="chatSubtitle">
+            Never share OTPs, PINs, or card numbers here
+          </div>
+        </div>
+        <button type="button" id="chatCloseBtn" class="btn btn-sm btn-outline-light fw-semibold" aria-label="Close chat">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div id="chatBody" class="sc-chat-body" role="log" aria-live="polite"></div>
+
+      <div id="chatQuickChips" class="sc-quick-chips"></div>
+
+      <form id="chatForm" class="sc-chat-footer d-flex gap-2">
+        <input
+          type="text"
+          id="chatInput"
+          class="form-control"
+          autocomplete="off"
+          data-i18n-placeholder="chatPlaceholder"
+          placeholder="Ask a question about this message or online safety..."
+          aria-label="Ask safety assistant"
+        />
+        <button type="submit" id="chatSendBtn" class="btn btn-sc btn-sc-primary px-3" data-i18n="chatSend">
+          Send
+        </button>
+      </form>
+    </aside>
+
+    <!-- Local Vendor Scripts (zero CDN dependency, strict CSP) -->
+    <script src="./vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="./vendor/chartjs/chart.umd.js"></script>
+    <script src="./vendor/jspdf/jspdf.umd.min.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
